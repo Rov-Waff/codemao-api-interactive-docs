@@ -2,9 +2,11 @@
   "openapi": "3.0.3",
   "info": {
     "title": "编程猫社区 API",
-    "description": "编程猫社区 (Codemao Community) 非官方 API 文档。包含用户、作品、论坛、工作室、社区等模块的接口定义。\n\n本文件由社区文档生成，非官方提供。原始文档仓库: https://github.com/codemao-community/codemao-api",
+    "description": "编程猫社区 (Codemao Community) 非官方 API 文档。包含用户、作品、论坛、工作室、社区等模块的接口定义。\n\n由 lambdark 收集整理。原始文档仓库: https://github.com/lambdark/codemao-api | 在线文档: https://codemao.lambdark.com/",
     "version": "1.0.0",
     "contact": {
+      "name": "lambdark",
+      "url": "https://github.com/lambdark/codemao-api",
       "email": "contact@codemao.work"
     }
   },

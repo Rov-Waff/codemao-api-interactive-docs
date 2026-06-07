@@ -1,8 +1,8 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "编程猫社区 API (api.codemao.cn)",
-    "description": "编程猫社区后端API接口文档，基于 CodemaoEDUTools 源码及社区前端 JS bundle (shequ.codemao.cn) 逆向提取。\n\n所有接口均位于 `https://api.codemao.cn` 域名下，涵盖认证、用户、社区、作品、评论、Nemo、教育云等业务领域。\n\n---\n\n合并自以下两个来源:\n1. 编程猫社区 API (v1.0.0) - contact@codemao.work\n2. 编程猫社区 API (api.codemao.cn) (v2.0.0) - https://github.com/Wangs-official/CodemaoEDUTools\n\n原始文档仓库:\n- https://github.com/codemao-community/codemao-api\n- https://github.com/Wangs-official/CodemaoEDUTools",
+    "title": "编程猫社区 API 文档 (多源合并)",
+    "description": "编程猫社区后端API接口文档，涵盖认证、用户、社区、作品、评论、Nemo、教育云等业务领域。\n\n所有接口均位于 `https://api.codemao.cn` 域名下。\n\n---\n\n合并自以下三个来源:\n1. lambdark 收集整理的 API 文档 - https://codemao.lambdark.com/ | https://github.com/lambdark/codemao-api\n2. CodemaoEDUTools (WangZixu) - https://github.com/Wangs-official/CodemaoEDUTools\n3. 使用 Claude Code 阅读 shequ.codemao.cn 前端 JS bundle 逆向挖出的未公开接口",
     "version": "2.0.0-merged",
     "contact": {
       "name": "WangZixu",
