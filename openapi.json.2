@@ -1,0 +1,3084 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "编程猫社区 API (api.codemao.cn)",
+    "description": "编程猫社区后端API接口文档，基于 CodemaoEDUTools 源码及社区前端 JS bundle (shequ.codemao.cn) 逆向提取。\n\n所有接口均位于 `https://api.codemao.cn` 域名下，涵盖认证、用户、社区、作品、评论、Nemo、教育云等业务领域。",
+    "version": "2.0.0",
+    "contact": {
+      "name": "WangZixu",
+      "url": "https://github.com/Wangs-official/CodemaoEDUTools"
+    },
+    "license": {
+      "name": "Apache-2.0",
+      "url": "https://www.apache.org/licenses/LICENSE-2.0.html"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.codemao.cn",
+      "description": "编程猫主站API服务器"
+    }
+  ],
+  "security": [
+    {
+      "TokenAuth": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "TokenAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "authorization",
+        "description": "用户认证Token，登录后获取，直接传递Token值（不含Bearer前缀）"
+      }
+    },
+    "schemas": {
+      "LoginRequest": {
+        "type": "object",
+        "required": ["pid", "identity", "password"],
+        "properties": {
+          "pid": {
+            "type": "string",
+            "example": "65edCTyg",
+            "description": "平台标识，固定值"
+          },
+          "identity": {
+            "type": "string",
+            "description": "用户名（手机号）"
+          },
+          "password": {
+            "type": "string",
+            "description": "密码"
+          }
+        }
+      },
+      "LoginResponse": {
+        "type": "object",
+        "properties": {
+          "auth": {
+            "type": "object",
+            "properties": {
+              "token": {
+                "type": "string",
+                "description": "用户认证Token"
+              }
+            }
+          }
+        }
+      },
+      "PhoneRegisterRequest": {
+        "type": "object",
+        "required": ["pid", "phone", "password", "captcha"],
+        "properties": {
+          "pid": {
+            "type": "string",
+            "description": "平台标识"
+          },
+          "phone": {
+            "type": "string",
+            "description": "手机号"
+          },
+          "password": {
+            "type": "string",
+            "description": "密码"
+          },
+          "captcha": {
+            "type": "string",
+            "description": "短信验证码"
+          },
+          "agreement": {
+            "type": "boolean",
+            "description": "是否同意用户协议"
+          }
+        }
+      },
+      "EmailRegisterRequest": {
+        "type": "object",
+        "required": ["pid", "email", "password", "captcha"],
+        "properties": {
+          "pid": {
+            "type": "string",
+            "description": "平台标识"
+          },
+          "email": {
+            "type": "string",
+            "description": "邮箱地址"
+          },
+          "password": {
+            "type": "string",
+            "description": "密码"
+          },
+          "captcha": {
+            "type": "string",
+            "description": "邮箱验证码"
+          }
+        }
+      },
+      "SendCaptchaRequest": {
+        "type": "object",
+        "required": ["target"],
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "手机号或邮箱"
+          },
+          "pid": {
+            "type": "string",
+            "description": "平台标识"
+          }
+        }
+      },
+      "VerifyCaptchaRequest": {
+        "type": "object",
+        "required": ["target", "captcha"],
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "手机号或邮箱"
+          },
+          "captcha": {
+            "type": "string",
+            "description": "验证码"
+          }
+        }
+      },
+      "PasswordChangeRequest": {
+        "type": "object",
+        "required": ["old_password", "new_password"],
+        "properties": {
+          "old_password": {
+            "type": "string",
+            "description": "旧密码"
+          },
+          "new_password": {
+            "type": "string",
+            "description": "新密码"
+          }
+        }
+      },
+      "PasswordResetRequest": {
+        "type": "object",
+        "required": ["phone", "captcha", "new_password"],
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "手机号"
+          },
+          "captcha": {
+            "type": "string",
+            "description": "短信验证码"
+          },
+          "new_password": {
+            "type": "string",
+            "description": "新密码"
+          }
+        }
+      },
+      "ProfileUpdateRequest": {
+        "type": "object",
+        "properties": {
+          "nickname": {
+            "type": "string",
+            "description": "昵称"
+          },
+          "avatar_url": {
+            "type": "string",
+            "description": "头像URL"
+          },
+          "gender": {
+            "type": "integer",
+            "description": "性别"
+          },
+          "description": {
+            "type": "string",
+            "description": "个人简介"
+          }
+        }
+      },
+      "UsernameSetRequest": {
+        "type": "object",
+        "required": ["username"],
+        "properties": {
+          "username": {
+            "type": "string",
+            "description": "用户名"
+          }
+        }
+      },
+      "PhoneBindRequest": {
+        "type": "object",
+        "required": ["phone", "captcha"],
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "手机号"
+          },
+          "captcha": {
+            "type": "string",
+            "description": "短信验证码"
+          }
+        }
+      },
+      "AgreementSignRequest": {
+        "type": "object",
+        "required": ["agreement_ids"],
+        "properties": {
+          "agreement_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "要签署的协议ID列表"
+          }
+        }
+      },
+      "ReportWorkRequest": {
+        "type": "object",
+        "required": ["work_id", "report_reason", "report_describe"],
+        "properties": {
+          "work_id": {
+            "type": "string",
+            "description": "作品ID"
+          },
+          "report_reason": {
+            "type": "string",
+            "description": "举报原因分类"
+          },
+          "report_describe": {
+            "type": "string",
+            "description": "举报详细描述"
+          }
+        }
+      },
+      "SendReviewRequest": {
+        "type": "object",
+        "required": ["content"],
+        "properties": {
+          "emoji_content": {
+            "type": "string",
+            "default": "",
+            "description": "表情内容"
+          },
+          "content": {
+            "type": "string",
+            "description": "评论文本内容"
+          }
+        }
+      },
+      "CreateFanficRequest": {
+        "type": "object",
+        "required": ["title"],
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "同人作品标题"
+          },
+          "section_title": {
+            "type": "string",
+            "default": "未命名标题",
+            "description": "首章标题"
+          },
+          "draft": {
+            "type": "string",
+            "default": "<p><br></p>",
+            "description": "首章草稿HTML"
+          },
+          "cover_pic": {
+            "type": "string",
+            "description": "封面图片URL"
+          }
+        }
+      },
+      "UpdateFanficRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "标题"
+          },
+          "cover_pic": {
+            "type": "string",
+            "description": "封面图片URL"
+          },
+          "description": {
+            "type": "string",
+            "description": "简介"
+          }
+        }
+      },
+      "CreateSectionRequest": {
+        "type": "object",
+        "required": ["title"],
+        "properties": {
+          "title": {
+            "type": "string",
+            "default": "未命名标题",
+            "description": "章节标题"
+          },
+          "draft": {
+            "type": "string",
+            "description": "草稿内容HTML"
+          },
+          "draft_words_num": {
+            "type": "integer",
+            "description": "草稿字数"
+          }
+        }
+      },
+      "UpdateSectionRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "章节标题"
+          },
+          "draft": {
+            "type": "string",
+            "description": "草稿内容HTML"
+          },
+          "draft_words_num": {
+            "type": "integer",
+            "description": "草稿字数"
+          }
+        }
+      },
+      "QiniuUploadBindRequest": {
+        "type": "object",
+        "required": ["business_id", "url_list"],
+        "properties": {
+          "business_id": {
+            "type": "string",
+            "description": "业务ID"
+          },
+          "url_list": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "要绑定的URL列表"
+          }
+        }
+      },
+      "NemoUserBasicRequest": {
+        "type": "object",
+        "description": "Nemo用户基本信息（具体字段由前端动态构建）",
+        "properties": {
+          "avatar": {
+            "type": "string",
+            "description": "头像URL"
+          },
+          "nickname": {
+            "type": "string",
+            "description": "昵称"
+          }
+        }
+      },
+      "EmptyBody": {
+        "type": "object",
+        "description": "空的请求体",
+        "maxProperties": 0
+      },
+      "UserWorkListResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "description": "作品ID"
+                }
+              }
+            }
+          }
+        }
+      },
+      "PaginatedQuery": {
+        "type": "object",
+        "properties": {
+          "amount_items": {
+            "type": "integer",
+            "default": 200,
+            "description": "每页数量"
+          },
+          "page_number": {
+            "type": "integer",
+            "default": 1,
+            "description": "页码"
+          }
+        }
+      },
+      "UserDetailResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "用户ID"
+          },
+          "nickname": {
+            "type": "string",
+            "description": "昵称"
+          },
+          "avatar_url": {
+            "type": "string",
+            "description": "头像URL"
+          },
+          "description": {
+            "type": "string",
+            "description": "个人简介"
+          }
+        }
+      },
+      "ProfileResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "用户ID"
+          },
+          "nickname": {
+            "type": "string",
+            "description": "昵称"
+          },
+          "avatar_url": {
+            "type": "string",
+            "description": "头像URL"
+          },
+          "phone": {
+            "type": "string",
+            "description": "手机号（脱敏）"
+          },
+          "email": {
+            "type": "string",
+            "description": "邮箱（脱敏）"
+          },
+          "gender": {
+            "type": "integer",
+            "description": "性别"
+          },
+          "description": {
+            "type": "string",
+            "description": "个人简介"
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/tiger/v3/web/accounts/login": {
+      "post": {
+        "tags": ["用户认证"],
+        "summary": "账号密码登录",
+        "description": "使用手机号/用户名和密码登录。此接口无需Token认证。",
+        "operationId": "login",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "登录成功，返回Token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tiger/v3/web/accounts/login/security": {
+      "post": {
+        "tags": ["用户认证"],
+        "summary": "登录安全二次验证",
+        "description": "登录后的安全验证（如需要人机验证或二次确认）。需要携带登录中间态凭据。",
+        "operationId": "loginSecurityTicket",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "验证通过"
+          }
+        }
+      }
+    },
+    "/tiger/v3/web/accounts/captcha/login/silence": {
+      "post": {
+        "tags": ["用户认证"],
+        "summary": "静默登录（无感验证码）",
+        "description": "静默登录接口，携带设备指纹等信息进行无感人机验证后登录。",
+        "operationId": "loginCaptchaSilence",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "静默登录成功"
+          }
+        }
+      }
+    },
+    "/tiger/v3/web/accounts/captcha/login/post-process": {
+      "post": {
+        "tags": ["用户认证"],
+        "summary": "登录后人机验证处理",
+        "description": "登录流程中需要人机验证时调用，提交验证票据完成登录。",
+        "operationId": "loginCaptchaPostProcess",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "验证通过，登录完成"
+          }
+        }
+      }
+    },
+    "/tiger/v3/web/accounts/phone/login/silence": {
+      "post": {
+        "tags": ["用户认证"],
+        "summary": "手机号静默登录",
+        "description": "通过手机号静默登录（无感验证）。",
+        "operationId": "phoneLoginSilence",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "登录成功"
+          }
+        }
+      }
+    },
+    "/tiger/v3/web/accounts/phone/login/post-process": {
+      "post": {
+        "tags": ["用户认证"],
+        "summary": "手机号登录后处理",
+        "description": "手机号登录流程中人机验证后处理。",
+        "operationId": "phoneLoginPostProcess",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "处理完成"
+          }
+        }
+      }
+    },
+    "/tiger/v3/web/accounts/register/phone/with-agreement": {
+      "post": {
+        "tags": ["用户认证"],
+        "summary": "手机号注册（含协议签署）",
+        "description": "通过手机号+验证码注册新账号，同时签署用户协议。",
+        "operationId": "registerByPhone",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhoneRegisterRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "注册成功"
+          }
+        }
+      }
+    },
+    "/tiger/v3/web/accounts/email/register": {
+      "post": {
+        "tags": ["用户认证"],
+        "summary": "邮箱注册",
+        "description": "通过邮箱+验证码注册新账号。",
+        "operationId": "registerByEmail",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailRegisterRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "注册成功"
+          }
+        }
+      }
+    },
+    "/tiger/v3/web/accounts/oauth/qq": {
+      "post": {
+        "tags": ["OAuth/第三方登录"],
+        "summary": "QQ登录",
+        "description": "通过QQ OAuth授权登录。",
+        "operationId": "loginByQQ",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["code"],
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "description": "QQ OAuth授权code"
+                  },
+                  "redirect_uri": {
+                    "type": "string",
+                    "description": "OAuth回调地址"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "登录成功"
+          }
+        }
+      }
+    },
+    "/tiger/v3/web/accounts/oauth/wechat": {
+      "post": {
+        "tags": ["OAuth/第三方登录"],
+        "summary": "微信登录",
+        "description": "通过微信OAuth授权登录。",
+        "operationId": "loginByWechat",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["code"],
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "description": "微信OAuth授权code"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "登录成功"
+          }
+        }
+      }
+    },
+    "/tiger/v3/web/accounts/oauth/third-party": {
+      "post": {
+        "tags": ["OAuth/第三方登录"],
+        "summary": "为第三方登录创建用户",
+        "description": "第三方登录（QQ/微信）后，如果没有关联账号，调用此接口创建新用户。",
+        "operationId": "createUserForThirdParty",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["third_party_token"],
+                "properties": {
+                  "third_party_token": {
+                    "type": "string",
+                    "description": "第三方登录临时Token"
+                  },
+                  "phone": {
+                    "type": "string",
+                    "description": "绑定的手机号"
+                  },
+                  "captcha": {
+                    "type": "string",
+                    "description": "短信验证码"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "创建成功"
+          }
+        }
+      }
+    },
+    "/tiger/v3/web/accounts/oauths": {
+      "get": {
+        "tags": ["OAuth/第三方登录"],
+        "summary": "查询第三方绑定状态",
+        "description": "查询当前账号已绑定的第三方平台（QQ/微信等）。需要Token认证。",
+        "operationId": "getOauthBindings",
+        "responses": {
+          "200": {
+            "description": "查询成功"
+          }
+        }
+      }
+    },
+    "/tiger/v3/web/accounts/captcha/oauth": {
+      "post": {
+        "tags": ["OAuth/第三方登录"],
+        "summary": "第三方绑定时发送手机验证码",
+        "description": "第三方登录后绑定手机号时，发送短信验证码。",
+        "operationId": "sendOauthBindPhoneCaptcha",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendCaptchaRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "发送成功"
+          }
+        }
+      }
+    },
+    "/tiger/v3/web/accounts/oauth/qq/bind": {
+      "post": {
+        "tags": ["OAuth/第三方登录"],
+        "summary": "绑定QQ",
+        "description": "为当前账号绑定QQ登录。需要Token认证。",
+        "operationId": "bindQQ",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["code"],
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "description": "QQ OAuth授权code"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "绑定成功"
+          }
+        }
+      }
+    },
+    "/tiger/v3/web/accounts/oauth/qq/unbind": {
+      "delete": {
+        "tags": ["OAuth/第三方登录"],
+        "summary": "解绑QQ",
+        "description": "解除当前账号与QQ的绑定。需要Token认证。",
+        "operationId": "unbindQQ",
+        "responses": {
+          "200": {
+            "description": "解绑成功"
+          }
+        }
+      }
+    },
+    "/tiger/v3/web/accounts/oauth/wechat/bind": {
+      "post": {
+        "tags": ["OAuth/第三方登录"],
+        "summary": "绑定微信",
+        "description": "为当前账号绑定微信登录。需要Token认证。",
+        "operationId": "bindWechat",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["code"],
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "description": "微信OAuth授权code"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "绑定成功"
+          }
+        }
+      }
+    },
+    "/tiger/v3/web/accounts/oauth/wechat/unbind": {
+      "delete": {
+        "tags": ["OAuth/第三方登录"],
+        "summary": "解绑微信",
+        "description": "解除当前账号与微信的绑定。需要Token认证。",
+        "operationId": "unbindWechat",
+        "responses": {
+          "200": {
+            "description": "解绑成功"
+          }
+        }
+      }
+    },
+    "/tiger/v3/web/accounts/logout": {
+      "post": {
+        "tags": ["用户认证"],
+        "summary": "登出",
+        "description": "退出登录，使当前Token失效。需要Token认证。",
+        "operationId": "logout",
+        "responses": {
+          "200": {
+            "description": "登出成功"
+          }
+        }
+      }
+    },
+    "/tiger/v3/web/accounts/tokens/refresh": {
+      "post": {
+        "tags": ["用户认证"],
+        "summary": "刷新Token",
+        "description": "刷新当前认证Token的有效期。需要Token认证。",
+        "operationId": "refreshToken",
+        "responses": {
+          "200": {
+            "description": "刷新成功，返回新Token"
+          }
+        }
+      }
+    },
+    "/tiger/v3/web/accounts/tokens/convert": {
+      "get": {
+        "tags": ["用户认证"],
+        "summary": "旧Cookie转新Token",
+        "description": "将旧版Cookie形式的认证凭据转换为新版Token。",
+        "operationId": "convertOldCookieToken",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "转换成功"
+          }
+        }
+      }
+    },
+    "/tiger/v3/web/accounts/tokens": {
+      "delete": {
+        "tags": ["用户认证"],
+        "summary": "删除/吊销Token",
+        "description": "删除（吊销）指定的Token，强制下线。需要Token认证。",
+        "operationId": "deleteToken",
+        "responses": {
+          "200": {
+            "description": "删除成功"
+          }
+        }
+      }
+    },
+    "/tiger/v3/web/accounts/profile": {
+      "get": {
+        "tags": ["用户管理"],
+        "summary": "获取个人资料",
+        "description": "获取当前登录用户的个人资料信息。需要Token认证。",
+        "operationId": "getProfile",
+        "responses": {
+          "200": {
+            "description": "获取成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tiger/v3/web/accounts/info": {
+      "put": {
+        "tags": ["用户管理"],
+        "summary": "更新个人资料",
+        "description": "更新当前登录用户的个人资料（昵称、头像、性别、简介等）。需要Token认证。",
+        "operationId": "updateProfile",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "更新成功"
+          }
+        }
+      }
+    },
+    "/tiger/v3/web/accounts/username": {
+      "put": {
+        "tags": ["用户管理"],
+        "summary": "设置用户名",
+        "description": "设置当前登录用户的用户名。需要Token认证。",
+        "operationId": "setUsername",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UsernameSetRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "设置成功"
+          }
+        }
+      }
+    },
+    "/tiger/v3/web/accounts/privacy": {
+      "get": {
+        "tags": ["用户管理"],
+        "summary": "获取隐私授权状态",
+        "description": "获取当前用户的隐私设置和授权状态。需要Token认证。",
+        "operationId": "getPrivacyAuth",
+        "responses": {
+          "200": {
+            "description": "获取成功"
+          }
+        }
+      }
+    },
+    "/tiger/v3/web/accounts/grade-list": {
+      "get": {
+        "tags": ["用户管理"],
+        "summary": "获取年级列表",
+        "description": "获取可选的年级列表（用于注册/资料编辑）。无需认证。",
+        "operationId": "getGradeList",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "获取成功"
+          }
+        }
+      }
+    },
+    "/tiger/v3/web/accounts/password": {
+      "put": {
+        "tags": ["用户管理"],
+        "summary": "通过旧密码修改密码",
+        "description": "使用旧密码验证后修改为新密码。需要Token认证。",
+        "operationId": "changePasswordByOld",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordChangeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "修改成功"
+          }
+        }
+      }
+    },
+    "/tiger/v3/web/accounts/password/phone": {
+      "put": {
+        "tags": ["用户管理"],
+        "summary": "通过手机号修改密码",
+        "description": "通过手机验证码验证后修改密码。需要Token认证。",
+        "operationId": "changePasswordByPhone",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["phone", "captcha", "new_password"],
+                "properties": {
+                  "phone": {
+                    "type": "string",
+                    "description": "手机号"
+                  },
+                  "captcha": {
+                    "type": "string",
+                    "description": "短信验证码"
+                  },
+                  "new_password": {
+                    "type": "string",
+                    "description": "新密码"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "修改成功"
+          }
+        }
+      }
+    },
+    "/tiger/v3/web/accounts/password/reset": {
+      "post": {
+        "tags": ["用户管理"],
+        "summary": "重置密码",
+        "description": "通过手机验证码重置密码（适用于忘记密码场景）。无需登录。",
+        "operationId": "resetPassword",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordResetRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "重置成功"
+          }
+        }
+      }
+    },
+    "/tiger/v3/web/accounts/password/setting": {
+      "put": {
+        "tags": ["用户管理"],
+        "summary": "初始化/设置密码",
+        "description": "为尚未设置密码的账号（如仅通过第三方登录）设置密码。需要Token认证。",
+        "operationId": "initPassword",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["password"],
+                "properties": {
+                  "password": {
+                    "type": "string",
+                    "description": "新密码"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "设置成功"
+          }
+        }
+      }
+    },
+    "/tiger/v3/web/accounts/captcha/password/reset": {
+      "post": {
+        "tags": ["用户管理"],
+        "summary": "发送重置密码验证码",
+        "description": "向绑定手机号发送重置密码所需的短信验证码。无需登录。",
+        "operationId": "sendResetPasswordCaptcha",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendCaptchaRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "发送成功"
+          }
+        }
+      }
+    },
+    "/tiger/v3/web/accounts/captcha/password/check": {
+      "post": {
+        "tags": ["用户管理"],
+        "summary": "校验重置密码Token",
+        "description": "校验重置密码流程中的临时Token（验证码校验）。无需登录。",
+        "operationId": "verifyResetPasswordToken",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyCaptchaRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "校验通过"
+          }
+        }
+      }
+    },
+    "/tiger/v3/web/accounts/captcha/password/update": {
+      "post": {
+        "tags": ["用户管理"],
+        "summary": "发送修改密码验证码",
+        "description": "修改密码前，向绑定手机号发送短信验证码。需要Token认证。",
+        "operationId": "sendChangePasswordCaptcha",
+        "responses": {
+          "200": {
+            "description": "发送成功"
+          }
+        }
+      }
+    },
+    "/tiger/v3/web/accounts/captcha/phone/bind": {
+      "post": {
+        "tags": ["用户管理"],
+        "summary": "发送绑定手机验证码",
+        "description": "绑定手机号前，向目标手机号发送短信验证码。需要Token认证。",
+        "operationId": "sendBindPhoneCaptcha",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendCaptchaRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "发送成功"
+          }
+        }
+      }
+    },
+    "/tiger/v3/web/accounts/phone/bind": {
+      "put": {
+        "tags": ["用户管理"],
+        "summary": "绑定手机号",
+        "description": "提交验证码完成手机号绑定。需要Token认证。",
+        "operationId": "bindPhone",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhoneBindRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "绑定成功"
+          }
+        }
+      }
+    },
+    "/tiger/v3/web/accounts/phone/check": {
+      "post": {
+        "tags": ["用户管理"],
+        "summary": "检查手机号状态",
+        "description": "检查手机号是否已被注册/绑定。无需登录。",
+        "operationId": "checkPhone",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["phone"],
+                "properties": {
+                  "phone": {
+                    "type": "string",
+                    "description": "手机号"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "查询成功"
+          }
+        }
+      }
+    },
+    "/tiger/v3/web/accounts/captcha/phone/change": {
+      "post": {
+        "tags": ["用户管理"],
+        "summary": "发送换绑手机验证码",
+        "description": "更换绑定手机号前，向新手机号发送短信验证码。需要Token认证。",
+        "operationId": "sendRebindPhoneCaptcha",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendCaptchaRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "发送成功"
+          }
+        }
+      }
+    },
+    "/tiger/v3/web/accounts/phone/change": {
+      "put": {
+        "tags": ["用户管理"],
+        "summary": "换绑手机号",
+        "description": "提交验证码完成手机号更换。需要Token认证。",
+        "operationId": "rebindPhone",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhoneBindRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "换绑成功"
+          }
+        }
+      }
+    },
+    "/tiger/v3/web/accounts/email/captcha/send": {
+      "post": {
+        "tags": ["用户管理"],
+        "summary": "发送邮箱验证码",
+        "description": "向目标邮箱发送验证码（用于注册或绑定）。无需登录。",
+        "operationId": "sendEmailCaptcha",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendCaptchaRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "发送成功"
+          }
+        }
+      }
+    },
+    "/tiger/v3/web/accounts/email/captcha/check": {
+      "post": {
+        "tags": ["用户管理"],
+        "summary": "校验邮箱验证码",
+        "description": "校验邮箱验证码是否正确。无需登录。",
+        "operationId": "verifyEmailCaptcha",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyCaptchaRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "校验通过"
+          }
+        }
+      }
+    },
+    "/tiger/v3/web/accounts/captcha/common": {
+      "post": {
+        "tags": ["验证码"],
+        "summary": "发送通用验证码",
+        "description": "发送通用短信验证码（不区分业务场景的验证码发送）。",
+        "operationId": "sendUniversalCaptcha",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendCaptchaRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "发送成功"
+          }
+        }
+      }
+    },
+    "/tiger/v3/web/accounts/captcha/common/check": {
+      "post": {
+        "tags": ["验证码"],
+        "summary": "校验通用验证码",
+        "description": "校验通用短信验证码。",
+        "operationId": "verifyUniversalCaptcha",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyCaptchaRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "校验通过"
+          }
+        }
+      }
+    },
+    "/tiger/v3/web/accounts/captcha/register/phone/with-agreement": {
+      "post": {
+        "tags": ["验证码"],
+        "summary": "发送注册验证码",
+        "description": "手机号注册前，向目标手机号发送短信验证码。无需登录。",
+        "operationId": "sendRegisterCaptcha",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendCaptchaRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "发送成功"
+          }
+        }
+      }
+    },
+    "/tiger/v3/web/accounts/voice/captcha/send": {
+      "post": {
+        "tags": ["验证码"],
+        "summary": "发送语音验证码",
+        "description": "通过语音电话播报验证码（用于无法接收短信的场景）。无需登录。",
+        "operationId": "sendVoiceCaptcha",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["phone"],
+                "properties": {
+                  "phone": {
+                    "type": "string",
+                    "description": "接收语音验证码的手机号"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "发送成功"
+          }
+        }
+      }
+    },
+    "/tiger/v3/web/accounts/agreements": {
+      "get": {
+        "tags": ["协议管理"],
+        "summary": "获取协议列表",
+        "description": "获取用户协议列表。",
+        "operationId": "getAgreements",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "获取成功"
+          }
+        }
+      }
+    },
+    "/tiger/v3/web/accounts/agreements/need-sign": {
+      "get": {
+        "tags": ["协议管理"],
+        "summary": "检查是否有待签协议",
+        "description": "检查当前用户是否有需要签署的新协议。需要Token认证。",
+        "operationId": "getAgreementsNeedSign",
+        "responses": {
+          "200": {
+            "description": "查询成功，返回待签协议列表"
+          }
+        }
+      }
+    },
+    "/tiger/v3/web/accounts/agreements/sign": {
+      "post": {
+        "tags": ["协议管理"],
+        "summary": "签署协议",
+        "description": "签署指定的用户协议。需要Token认证。",
+        "operationId": "signAgreements",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgreementSignRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "签署成功"
+          }
+        }
+      }
+    },
+    "/tiger/v3/web/accounts/protocol/list": {
+      "get": {
+        "tags": ["协议管理"],
+        "summary": "获取最新协议列表",
+        "description": "获取最新的用户协议/隐私政策等列表。无需登录。",
+        "operationId": "getProtocolList",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "获取成功"
+          }
+        }
+      }
+    },
+    "/captcha/geetest/register": {
+      "get": {
+        "tags": ["人机验证"],
+        "summary": "极验验证码注册",
+        "description": "向极验(Geetest)服务注册，获取验证码初始化参数。无需登录。",
+        "operationId": "registerGeetestCaptcha",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "注册成功，返回验证码配置参数"
+          }
+        }
+      }
+    },
+    "/captcha/geetest/verify": {
+      "post": {
+        "tags": ["人机验证"],
+        "summary": "极验验证码校验",
+        "description": "向极验(Geetest)服务提交验证结果进行校验。无需登录。",
+        "operationId": "verifyGeetestCaptcha",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "极验验证结果数据",
+                "properties": {
+                  "geetest_challenge": {
+                    "type": "string"
+                  },
+                  "geetest_validate": {
+                    "type": "string"
+                  },
+                  "geetest_seccode": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "验证结果"
+          }
+        }
+      }
+    },
+    "/tiger/captcha/graph/geetest/register_slide": {
+      "get": {
+        "tags": ["人机验证"],
+        "summary": "极验滑块验证码注册",
+        "description": "注册极验滑块验证码，获取滑块配置参数。无需登录。",
+        "operationId": "registerGeetestSlideCaptcha",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "注册成功"
+          }
+        }
+      }
+    },
+    "/tiger/captcha/graph/tickets/geetest": {
+      "post": {
+        "tags": ["人机验证"],
+        "summary": "极验滑块验证码校验",
+        "description": "提交极验滑块验证结果票据进行校验。无需登录。",
+        "operationId": "verifyGeetestSlideTicket",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "极验滑块验证票据"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "校验通过，返回安全票据"
+          }
+        }
+      }
+    },
+    "/tiger/captcha/graph/tickets/waterproof-wall": {
+      "post": {
+        "tags": ["人机验证"],
+        "summary": "腾讯防水墙验证",
+        "description": "提交腾讯防水墙验证票据进行校验。无需登录。",
+        "operationId": "verifyWaterproofWallTicket",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "防水墙验证票据"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "校验通过"
+          }
+        }
+      }
+    },
+    "/captcha/aliyun": {
+      "post": {
+        "tags": ["人机验证"],
+        "summary": "阿里云验证码校验",
+        "description": "提交阿里云验证码结果进行校验。无需登录。",
+        "operationId": "verifyAliyunCaptcha",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "验证结果"
+          }
+        }
+      }
+    },
+    "/captcha/netease": {
+      "post": {
+        "tags": ["人机验证"],
+        "summary": "网易易盾验证码校验",
+        "description": "提交网易易盾验证码结果进行校验。无需登录。",
+        "operationId": "verifyNeteaseCaptcha",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "验证结果"
+          }
+        }
+      }
+    },
+    "/captcha/tencent": {
+      "post": {
+        "tags": ["人机验证"],
+        "summary": "腾讯验证码校验",
+        "description": "提交腾讯验证码结果进行校验。无需登录。",
+        "operationId": "verifyTencentCaptcha",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "验证结果"
+          }
+        }
+      }
+    },
+    "/captcha/nextdata": {
+      "get": {
+        "tags": ["人机验证"],
+        "summary": "NextData验证码注册",
+        "description": "注册NextData验证码，获取配置参数。无需登录。",
+        "operationId": "registerNextDataCaptcha",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "注册成功"
+          }
+        }
+      }
+    },
+    "/captcha/rule/v3": {
+      "get": {
+        "tags": ["人机验证"],
+        "summary": "验证码规则配置v3",
+        "description": "获取验证码策略规则配置。无需登录。",
+        "operationId": "getCaptchaRuleV3",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "获取成功"
+          }
+        }
+      }
+    },
+    "/tiger/captcha/graph/rule": {
+      "get": {
+        "tags": ["人机验证"],
+        "summary": "图形验证码规则配置",
+        "description": "获取图形验证码策略规则配置。无需登录。",
+        "operationId": "getGraphCaptchaRule",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "获取成功"
+          }
+        }
+      }
+    },
+    "/tiger/accounts/eduyun/login": {
+      "post": {
+        "tags": ["教育专区"],
+        "summary": "教育云登录",
+        "description": "使用教育云账号登录。",
+        "operationId": "eduyunLogin",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "教育云登录凭据"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "登录成功"
+          }
+        }
+      }
+    },
+    "/nemo/v3/user/level/signature": {
+      "post": {
+        "tags": ["Nemo编程端"],
+        "summary": "签订友好协议",
+        "description": "为当前用户签订Nemo友好协议。需要Token认证。",
+        "operationId": "signatureUser",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "签订成功"
+          }
+        }
+      }
+    },
+    "/nemo/v2/user/basic": {
+      "put": {
+        "tags": ["Nemo编程端"],
+        "summary": "更新Nemo用户基本信息",
+        "description": "更新Nemo端的用户基本信息（头像、昵称等）。需要Token认证。",
+        "operationId": "updateNemoUserBasic",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NemoUserBasicRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "更新成功"
+          }
+        }
+      }
+    },
+    "/nemo/v2/user/{userId}/follow": {
+      "post": {
+        "tags": ["Nemo编程端"],
+        "summary": "关注用户",
+        "description": "在Nemo端关注指定用户。需要Token认证。",
+        "operationId": "followUser",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "目标用户ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "关注成功"
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Nemo编程端"],
+        "summary": "取消关注用户",
+        "description": "在Nemo端取消关注指定用户。需要Token认证。",
+        "operationId": "unfollowUser",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "目标用户ID"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "取消关注成功"
+          }
+        }
+      }
+    },
+    "/nemo/player/detail": {
+      "get": {
+        "tags": ["Nemo编程端"],
+        "summary": "获取Nemo作品播放器详情",
+        "description": "获取Nemo作品播放器所需的详情信息。",
+        "operationId": "getNemoPlayerDetail",
+        "security": [],
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 5
+            },
+            "description": "类型参数"
+          },
+          {
+            "name": "url",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "关联URL"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "获取成功"
+          }
+        }
+      }
+    },
+    "/nemo/qiniu/upload/business/bind": {
+      "post": {
+        "tags": ["Nemo编程端"],
+        "summary": "七牛云上传业务绑定",
+        "description": "绑定七牛云上传的业务ID和URL列表。需要Token认证。",
+        "operationId": "bindQiniuUploadBusiness",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QiniuUploadBindRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "绑定成功"
+          }
+        }
+      }
+    },
+    "/nemo/v2/works/{workId}/like": {
+      "post": {
+        "tags": ["作品"],
+        "summary": "点赞作品",
+        "description": "为指定作品点赞。需要Token认证。",
+        "operationId": "likeWork",
+        "parameters": [
+          {
+            "name": "workId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "作品ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "点赞成功"
+          }
+        }
+      }
+    },
+    "/nemo/v2/works/{workId}/collection": {
+      "post": {
+        "tags": ["作品"],
+        "summary": "收藏作品",
+        "description": "收藏指定作品。需要Token认证。",
+        "operationId": "collectionWork",
+        "parameters": [
+          {
+            "name": "workId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "作品ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "收藏成功"
+          }
+        }
+      }
+    },
+    "/nemo/v2/works/{workId}/fork": {
+      "post": {
+        "tags": ["作品"],
+        "summary": "再创作作品（Fork）",
+        "description": "Fork（再创作）指定作品。需要Token认证。",
+        "operationId": "forkWork",
+        "parameters": [
+          {
+            "name": "workId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "作品ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "再创作成功"
+          }
+        }
+      }
+    },
+    "/nemo/v2/report/work": {
+      "post": {
+        "tags": ["作品"],
+        "summary": "举报作品",
+        "description": "举报指定作品。需要Token认证。",
+        "operationId": "reportWork",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportWorkRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "举报成功"
+          }
+        }
+      }
+    },
+    "/creation-tools/v1/works/{workId}": {
+      "get": {
+        "tags": ["作品"],
+        "summary": "获取作品详情（浏览）",
+        "description": "获取指定作品的详细信息，同时增加一次浏览计数。需要Token认证。",
+        "operationId": "viewWork",
+        "parameters": [
+          {
+            "name": "workId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "作品ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "获取成功"
+          }
+        }
+      }
+    },
+    "/creation-tools/v1/works/{workId}/comment": {
+      "post": {
+        "tags": ["作品-评论"],
+        "summary": "发表评论",
+        "description": "在指定作品下发表评论。需要Token认证。",
+        "operationId": "sendReviewToWork",
+        "parameters": [
+          {
+            "name": "workId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "作品ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendReviewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "评论发表成功"
+          }
+        }
+      }
+    },
+    "/creation-tools/v1/works/{workId}/comment/{commentId}/liked": {
+      "post": {
+        "tags": ["作品-评论"],
+        "summary": "点赞评论",
+        "description": "为指定作品的指定评论点赞。需要Token认证。",
+        "operationId": "likeReview",
+        "parameters": [
+          {
+            "name": "workId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "作品ID"
+          },
+          {
+            "name": "commentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "评论ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "点赞成功"
+          }
+        }
+      }
+    },
+    "/creation-tools/v1/works/{workId}/comment/{commentId}/top": {
+      "put": {
+        "tags": ["作品-评论"],
+        "summary": "置顶评论（越权操作）",
+        "description": "置顶指定作品下的指定评论。需要Token认证且该Token需要具有相应权限。",
+        "operationId": "topReview",
+        "parameters": [
+          {
+            "name": "workId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "作品ID"
+          },
+          {
+            "name": "commentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "评论ID"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "置顶成功"
+          }
+        }
+      },
+      "delete": {
+        "tags": ["作品-评论"],
+        "summary": "取消置顶评论（越权操作）",
+        "description": "取消置顶指定作品下的指定评论。需要Token认证且该Token需要具有相应权限。",
+        "operationId": "unTopReview",
+        "parameters": [
+          {
+            "name": "workId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "作品ID"
+          },
+          {
+            "name": "commentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "评论ID"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "取消置顶成功"
+          }
+        }
+      }
+    },
+    "/creation-tools/v2/user/center/work-list": {
+      "get": {
+        "tags": ["用户中心"],
+        "summary": "获取用户作品列表",
+        "description": "获取指定用户的所有作品列表。此接口无需认证，匿名可访问。",
+        "operationId": "getUserWorkList",
+        "security": [],
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["newest"]
+            },
+            "description": "排序类型"
+          },
+          {
+            "name": "user_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "用户ID"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 0
+            },
+            "description": "分页偏移量"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1000
+            },
+            "description": "每页数量"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "获取成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserWorkListResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/creation-tools/v1/user/center/honor": {
+      "get": {
+        "tags": ["用户中心"],
+        "summary": "获取用户荣誉",
+        "description": "获取指定用户的荣誉信息（成就、徽章等）。无需认证。",
+        "operationId": "getUserHonor",
+        "security": [],
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "用户ID（不传则查询当前登录用户）"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "获取成功"
+          }
+        }
+      }
+    },
+    "/creation-tools/v1/user/fans": {
+      "get": {
+        "tags": ["用户中心"],
+        "summary": "获取用户粉丝列表",
+        "description": "获取用户的粉丝列表（分页）。",
+        "operationId": "getUserFans",
+        "security": [],
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "用户ID"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 0
+            },
+            "description": "分页偏移量"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20
+            },
+            "description": "每页数量"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "获取成功"
+          }
+        }
+      }
+    },
+    "/creation-tools/v1/user/followers": {
+      "get": {
+        "tags": ["用户中心"],
+        "summary": "获取用户关注列表",
+        "description": "获取用户正在关注的用户列表（分页）。",
+        "operationId": "getUserFollowers",
+        "security": [],
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "用户ID"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 0
+            },
+            "description": "分页偏移量"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20
+            },
+            "description": "每页数量"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "获取成功"
+          }
+        }
+      }
+    },
+    "/creation-tools/v1/user/center/collect/list": {
+      "get": {
+        "tags": ["用户中心"],
+        "summary": "获取用户收藏列表 (v1)",
+        "description": "获取当前用户的收藏列表（移动端v1版本）。需要Token认证。",
+        "operationId": "getUserCollectionListV1",
+        "parameters": [
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 0
+            },
+            "description": "分页偏移量"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20
+            },
+            "description": "每页数量"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "获取成功"
+          }
+        }
+      }
+    },
+    "/creation-tools/v2/user/center/collect/list": {
+      "get": {
+        "tags": ["用户中心"],
+        "summary": "获取用户收藏列表 (v2)",
+        "description": "获取当前用户的收藏列表（PC端v2版本）。需要Token认证。",
+        "operationId": "getUserCollectionListV2",
+        "parameters": [
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 0
+            },
+            "description": "分页偏移量"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20
+            },
+            "description": "每页数量"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "获取成功"
+          }
+        }
+      }
+    },
+    "/web/fanfic": {
+      "post": {
+        "tags": ["社区-同人作品"],
+        "summary": "创建同人作品",
+        "description": "创建一个新的同人作品（含首章草稿）。需要Token认证。",
+        "operationId": "createFanfic",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateFanficRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "创建成功"
+          }
+        }
+      }
+    },
+    "/web/fanfic/{fanficId}": {
+      "get": {
+        "tags": ["社区-同人作品"],
+        "summary": "获取同人作品详情",
+        "description": "获取指定同人作品的详细信息。无需认证。",
+        "operationId": "getFanfic",
+        "security": [],
+        "parameters": [
+          {
+            "name": "fanficId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "同人作品ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "获取成功"
+          }
+        }
+      },
+      "put": {
+        "tags": ["社区-同人作品"],
+        "summary": "更新同人作品",
+        "description": "更新同人作品的标题、封面等信息。需要Token认证。",
+        "operationId": "updateFanfic",
+        "parameters": [
+          {
+            "name": "fanficId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "同人作品ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateFanficRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "更新成功"
+          }
+        }
+      },
+      "delete": {
+        "tags": ["社区-同人作品"],
+        "summary": "删除同人作品",
+        "description": "删除指定的同人作品。需要Token认证。",
+        "operationId": "deleteFanfic",
+        "parameters": [
+          {
+            "name": "fanficId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "同人作品ID"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "删除成功"
+          }
+        }
+      }
+    },
+    "/web/fanfic/my": {
+      "get": {
+        "tags": ["社区-同人作品"],
+        "summary": "获取我的同人作品列表",
+        "description": "获取当前用户的同人作品列表（分页）。需要Token认证。",
+        "operationId": "getMyFanfics",
+        "parameters": [
+          {
+            "name": "amount_items",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 200
+            },
+            "description": "每页数量"
+          },
+          {
+            "name": "page_number",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            },
+            "description": "页码"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "获取成功"
+          }
+        }
+      }
+    },
+    "/web/fanfic/{fanficId}/sections": {
+      "get": {
+        "tags": ["社区-同人作品"],
+        "summary": "获取作品章节列表",
+        "description": "获取指定同人作品的所有章节列表（分页）。无需认证。",
+        "operationId": "getFanficSections",
+        "security": [],
+        "parameters": [
+          {
+            "name": "fanficId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "同人作品ID"
+          },
+          {
+            "name": "amount_items",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 200
+            },
+            "description": "每页数量"
+          },
+          {
+            "name": "page_number",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            },
+            "description": "页码"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "获取成功"
+          }
+        }
+      }
+    },
+    "/web/fanfic/section": {
+      "post": {
+        "tags": ["社区-同人作品"],
+        "summary": "创建章节",
+        "description": "在指定同人作品中创建新章节。需要Token认证。",
+        "operationId": "createSection",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSectionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "创建成功"
+          }
+        }
+      }
+    },
+    "/web/fanfic/section/{sectionId}": {
+      "get": {
+        "tags": ["社区-同人作品"],
+        "summary": "获取章节详情",
+        "description": "获取指定章节的详细内容。无需认证。",
+        "operationId": "getSection",
+        "security": [],
+        "parameters": [
+          {
+            "name": "sectionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "章节ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "获取成功"
+          }
+        }
+      },
+      "put": {
+        "tags": ["社区-同人作品"],
+        "summary": "更新章节",
+        "description": "更新章节的标题和内容。需要Token认证。",
+        "operationId": "updateSection",
+        "parameters": [
+          {
+            "name": "sectionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "章节ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSectionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "更新成功"
+          }
+        }
+      },
+      "delete": {
+        "tags": ["社区-同人作品"],
+        "summary": "删除章节（软删除）",
+        "description": "软删除指定章节（可恢复）。需要Token认证。",
+        "operationId": "deleteSection",
+        "parameters": [
+          {
+            "name": "sectionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "章节ID"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "删除成功"
+          }
+        }
+      }
+    },
+    "/web/fanfic/section/deleted": {
+      "get": {
+        "tags": ["社区-同人作品"],
+        "summary": "获取已删除章节列表",
+        "description": "获取当前用户已删除（回收站中）的章节列表。需要Token认证。",
+        "operationId": "getDeletedSections",
+        "parameters": [
+          {
+            "name": "amount_items",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 200
+            },
+            "description": "每页数量"
+          },
+          {
+            "name": "page_number",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            },
+            "description": "页码"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "获取成功"
+          }
+        }
+      }
+    },
+    "/web/fanfic/section/{sectionId}/recover": {
+      "put": {
+        "tags": ["社区-同人作品"],
+        "summary": "恢复已删除章节",
+        "description": "从回收站恢复已软删除的章节。需要Token认证。",
+        "operationId": "recoverSection",
+        "parameters": [
+          {
+            "name": "sectionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "章节ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "恢复成功"
+          }
+        }
+      }
+    },
+    "/web/fanfic/section/{sectionId}/publish": {
+      "put": {
+        "tags": ["社区-同人作品"],
+        "summary": "发布章节",
+        "description": "将章节从草稿状态发布为公开可见。需要Token认证。",
+        "operationId": "publishSection",
+        "parameters": [
+          {
+            "name": "sectionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "章节ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "发布成功"
+          }
+        }
+      }
+    },
+    "/web/fanfic/section/{sectionId}/unpublish": {
+      "put": {
+        "tags": ["社区-同人作品"],
+        "summary": "取消发布章节",
+        "description": "将已发布的章节撤销为草稿状态。需要Token认证。",
+        "operationId": "unpublishSection",
+        "parameters": [
+          {
+            "name": "sectionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "章节ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "取消发布成功"
+          }
+        }
+      }
+    },
+    "/web/fanfic/section/{sectionId}/permanently": {
+      "delete": {
+        "tags": ["社区-同人作品"],
+        "summary": "永久删除章节",
+        "description": "永久删除指定章节，不可恢复。需要Token认证。",
+        "operationId": "permanentlyDeleteSection",
+        "parameters": [
+          {
+            "name": "sectionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "章节ID"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "永久删除成功"
+          }
+        }
+      }
+    },
+    "/web/message-record/count": {
+      "get": {
+        "tags": ["消息"],
+        "summary": "获取未读消息数",
+        "description": "获取当前用户的未读消息数量。需要Token认证。",
+        "operationId": "getMessageCount",
+        "responses": {
+          "200": {
+            "description": "获取成功"
+          }
+        }
+      }
+    },
+    "/web/message-record/{messageId}": {
+      "get": {
+        "tags": ["消息"],
+        "summary": "获取消息记录",
+        "description": "获取当前用户的消息记录列表。需要Token认证。",
+        "operationId": "getMessageRecords",
+        "parameters": [
+          {
+            "name": "messageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "消息记录ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "获取成功"
+          }
+        }
+      },
+      "delete": {
+        "tags": ["消息"],
+        "summary": "删除消息记录",
+        "description": "删除指定的消息记录。需要Token认证。",
+        "operationId": "deleteMessageRecord",
+        "parameters": [
+          {
+            "name": "messageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "消息记录ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "删除成功"
+          }
+        }
+      }
+    },
+    "/web/reports/posts/reasons/all": {
+      "get": {
+        "tags": ["举报"],
+        "summary": "获取帖子举报原因列表",
+        "description": "获取举报帖子时可选择的原因列表。无需认证。",
+        "operationId": "getPostReportReasons",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "获取成功"
+          }
+        }
+      }
+    },
+    "/web/reports/reasons/all": {
+      "get": {
+        "tags": ["举报"],
+        "summary": "获取通用举报原因列表",
+        "description": "获取通用的举报原因列表。无需认证。",
+        "operationId": "getReportReasons",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "获取成功"
+          }
+        }
+      }
+    },
+    "/web/materials/categories/root": {
+      "get": {
+        "tags": ["素材"],
+        "summary": "获取素材分类根节点",
+        "description": "获取素材库的分类根节点树。无需认证。",
+        "operationId": "getMaterialCategoriesRoot",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "获取成功"
+          }
+        }
+      }
+    },
+    "/web/users/details": {
+      "get": {
+        "tags": ["用户"],
+        "summary": "获取用户详情",
+        "description": "获取指定用户的详细信息。无需认证。",
+        "operationId": "getUserDetails",
+        "security": [],
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "用户ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "获取成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserDetailResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/fanfic/type": {
+      "get": {
+        "tags": ["社区-同人作品"],
+        "summary": "获取同人作品类型列表",
+        "description": "获取同人作品的分类/类型列表。无需认证。",
+        "operationId": "getFanficTypes",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "获取成功"
+          }
+        }
+      }
+    },
+    "/api/user/random/nickname": {
+      "get": {
+        "tags": ["其他"],
+        "summary": "获取随机昵称",
+        "description": "获取一个随机生成的昵称（用于注册时默认填充）。无需认证。",
+        "operationId": "getRandomNickname",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "获取成功"
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "用户认证",
+      "description": "用户登录、注册、登出、Token管理相关接口"
+    },
+    {
+      "name": "用户管理",
+      "description": "用户资料、密码、手机号、邮箱管理接口"
+    },
+    {
+      "name": "OAuth/第三方登录",
+      "description": "QQ/微信登录、绑定、解绑相关接口"
+    },
+    {
+      "name": "协议管理",
+      "description": "用户协议、隐私政策相关接口"
+    },
+    {
+      "name": "验证码",
+      "description": "短信/邮箱/语音验证码发送与校验接口"
+    },
+    {
+      "name": "人机验证",
+      "description": "多厂商人机验证（极验、阿里云、网易、腾讯、NextData、防水墙）"
+    },
+    {
+      "name": "用户中心",
+      "description": "用户作品列表、粉丝、关注、收藏、荣誉等接口"
+    },
+    {
+      "name": "用户",
+      "description": "用户详情查询接口"
+    },
+    {
+      "name": "作品",
+      "description": "作品相关操作（浏览、点赞、收藏、Fork、举报）"
+    },
+    {
+      "name": "作品-评论",
+      "description": "作品评论操作（发表评论、点赞评论、置顶/取消置顶）"
+    },
+    {
+      "name": "社区-同人作品",
+      "description": "同人作品（Fanfic）及其章节的完整 CRUD 操作"
+    },
+    {
+      "name": "消息",
+      "description": "消息记录查询与删除"
+    },
+    {
+      "name": "举报",
+      "description": "举报原因列表查询"
+    },
+    {
+      "name": "素材",
+      "description": "素材库分类查询"
+    },
+    {
+      "name": "Nemo编程端",
+      "description": "Nemo编程端相关接口（用户、作品播放器、上传等）"
+    },
+    {
+      "name": "教育专区",
+      "description": "教育云登录接口"
+    },
+    {
+      "name": "其他",
+      "description": "杂项工具接口（随机昵称等）"
+    }
+  ]
+}
