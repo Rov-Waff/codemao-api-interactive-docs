@@ -50,4 +50,8 @@ cargo run
 
 ## License
 
-API 文档内容来自社区贡献，本项目代码部分遵循 Apache-2.0。
+本项目代码部分 (src/) 以 **木兰宽松许可证 v2 (Mulan PSL v2)** 发布。
+
+API 文档内容来自社区贡献，分别按原许可使用：
+- [lambdark/codemao-api](https://github.com/lambdark/codemao-api) — CC BY 4.0
+- [CodemaoEDUTools](https://github.com/Wangs-official/CodemaoEDUTools) — Apache 2.0

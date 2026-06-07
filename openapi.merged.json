@@ -9,8 +9,8 @@
       "url": "https://github.com/Wangs-official/CodemaoEDUTools"
     },
     "license": {
-      "name": "Apache-2.0",
-      "url": "https://www.apache.org/licenses/LICENSE-2.0.html"
+      "name": "CC BY 4.0 / Apache 2.0 / Mulan PSL v2",
+      "url": "https://github.com/xiaole233/codemao-api-docs-re/blob/master/LICENSE"
     }
   },
   "servers": [
