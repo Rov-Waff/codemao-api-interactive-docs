@@ -42,7 +42,7 @@ cargo run
 
 本项目的 OpenAPI 文档合并自以下来源：
 
-- **[lambdark](https://github.com/lambdark)** 收集的接口文档
+- **[lambdark](https://github.com/lambdark/codemao-api)** 收集的接口文档（[在线文档](https://codemao.lambdark.com/)）
 - **[CodemaoEDUTools](https://github.com/Wangs-official/CodemaoEDUTools)** — WangZixu 逆向整理的 API 参考
 - **JS Bundle 逆向** — 使用 Claude Code 阅读 `shequ.codemao.cn` 前端打包代码挖出的未公开接口
 
